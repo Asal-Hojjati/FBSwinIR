@@ -220,3 +220,4 @@ __marimo__/
 #ignore different quality data and generate again 
 *_Q*0/
 
+checkpoints/
