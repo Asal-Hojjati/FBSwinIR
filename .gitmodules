@@ -1,3 +1,6 @@
 [submodule "third_party/FBCNN"]
 	path = third_party/FBCNN
 	url = https://github.com/alisedighmoghadam/FBCNN.git
+[submodule "third_party/SwinIR"]
+	path = third_party/SwinIR
+	url = https://github.com/alisedighmoghadam/SwinIR.git
