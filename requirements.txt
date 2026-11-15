@@ -16,6 +16,9 @@ opencv-python>=4.8
 matplotlib>=3.8
 requests>=2.31
 
+# SwinIR (third_party/SwinIR) network: DropPath, to_2tuple, trunc_normal_
+timm>=0.9
+
 # Notebooks
 ipykernel>=6.25
 ipython>=8.18
