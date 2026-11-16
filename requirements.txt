@@ -22,3 +22,4 @@ timm>=0.9
 # Notebooks
 ipykernel>=6.25
 ipython>=8.18
+tqdm>=4.66
