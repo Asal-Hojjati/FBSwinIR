@@ -23,3 +23,7 @@ timm>=0.9
 ipykernel>=6.25
 ipython>=8.18
 tqdm>=4.66
+
+# BSD100 IRCNN baseline
+scipy
+jpeglib
