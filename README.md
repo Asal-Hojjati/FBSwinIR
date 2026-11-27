@@ -99,3 +99,61 @@ The same release also has `fbcnn_gray.pth` and `fbcnn_gray_double.pth` for grays
 > ```
 >
 > The symlink appears as an untracked file in the submodule, so don't commit it.
+>
+> ## BSD100 evaluation
+
+### What the benchmark measures
+
+The [BSD100 notebook](Notebooks/swin-bsd100-comparison.ipynb) compares
+Swin-FBCNN window sizes 4, 7, 8, and 16 with DnCNN-3 (a proxy for DnCNN-QF)
+and an IRCNN adaptation that enforces JPEG quantization constraints.
+The Swin results use the seed-42 checkpoints selected by validation PSNR.
+
+All methods use the same 100 grayscale references and the same OpenCV JPEG
+inputs at quality factors 10, 20, 30, and 40. We report PSNR, SSIM, and PSNR-B
+per image and as means across the 100 images at each quality factor. The
+separate CPU test reports the median of ten forward passes after three
+warm-ups, using one 512 × 512 grayscale input and four CPU threads.
+
+### Reproduce the run
+
+1. From the repository root, initialise FBCNN and SwinIR with
+   `git submodule update --init --recursive` and install the dependencies
+   with `python -m pip install -r requirements.txt`. The reported run used
+   PyTorch 2.8.0 and `opencv-python==4.14.0.94`. Use the same OpenCV build
+   if the notebook's JPEG verification fails.
+2. Download the [BSD100 high-resolution archive](https://huggingface.co/datasets/eugenesiow/BSD100/resolve/main/data/BSD100_HR.tar.gz)
+   and place the 100 reference PNGs directly in `data/bsd100/originals/`.
+   The [Berkeley dataset page](https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/segbench/)
+   offers downloads for non-commercial research and educational use.
+   Because the page does not explicitly grant redistribution permission,
+   we link to the archive and keep the images out of the repository.
+   The notebook generates the grayscale references and JPEGs locally.
+3. Obtain the trained seed-42 checkpoints and place them under
+   `checkpoints/w4_seed42_gray/`, `checkpoints/w7_seed42_gray/`,
+   `checkpoints/w8_seed42_gray/`, and `checkpoints/w16_seed42_gray/`.
+   Each folder should contain its `best.pth`. The notebook verifies the
+   checkpoint files against the hashes recorded for the evaluated runs.
+4. To rerun the baselines, check out [KAIR](https://github.com/cszn/KAIR)
+   at commit `fc1732f4a4514e42ce15e5b3a1e18c828af47a1e` under
+   `third_party/KAIR/`. Place the released
+   [DnCNN-3 weights](https://github.com/cszn/KAIR/releases/download/v1.0/dncnn3.pth)
+   and [IRCNN weights](https://github.com/cszn/KAIR/releases/download/v1.0/ircnn_gray.pth)
+   in `third_party/KAIR/model_zoo/` and install `scipy` and `jpeglib`.
+5. Run the notebook from the repository root or `Notebooks/`. It reuses
+   completed scores from the local cache when available. To measure CPU
+   latency again, set `MEASURE_CPU_LATENCY = True` in the final cell and
+   run it on an idle machine.
+
+### Results
+
+The consolidated results are in [results/BSD100/](results/BSD100/).
+
+| File | Contents |
+| --- | --- |
+| [`per_image.csv`](results/BSD100/per_image.csv) | PSNR, SSIM, and PSNR-B by method, image, and quality factor |
+| [`comparison.csv`](results/BSD100/comparison.csv) | Mean scores by method and quality factor |
+| [`cpu_latency.csv`](results/BSD100/cpu_latency.csv) | Median CPU inference time and parameter count for each Swin window |
+
+Restored images and intermediate scores are saved locally in
+`results/bsd100_gray/`.
