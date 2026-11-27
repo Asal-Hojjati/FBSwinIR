@@ -1,5 +1,18 @@
-# JPEG Artifacts Removal with Frequency-Aware Swin Transformer
-cisc867-project, Fall 2026
+# JPEG Artifact Removal with a Frequency-Aware Swin Transformer
+
+CISC 867 Deep Learning · Fall 2026
+
+Does matching attention windows to JPEG's 8 × 8 blocks help or hurt
+blind artifact removal? To investigate, we replace FBCNN's convolutional
+backbone with a full-resolution Swin backbone and compare 7 × 7 and
+8 × 8 windows, with 4 × 4 and 16 × 16 as additional comparisons.
+
+We use JPEG-compressed COCO images to train the Swin variants and
+fine-tune FBCNN. We evaluate restoration quality on Classic5, LIVE1,
+and grayscale BSD100.
+
+**Start here.** See [Cloning](#cloning) for setup, [Notebooks](Notebooks/)
+for the experiments, and [Results](results/) for the saved scores.
 
 ## Repository layout
 
@@ -134,12 +147,11 @@ warm-ups, using one 512 × 512 grayscale input and four CPU threads.
    `checkpoints/w8_seed42_gray/`, and `checkpoints/w16_seed42_gray/`.
    Each folder should contain its `best.pth`. The notebook verifies the
    checkpoint files against the hashes recorded for the evaluated runs.
-4. To rerun the baselines, check out [KAIR](https://github.com/cszn/KAIR)
-   at commit `fc1732f4a4514e42ce15e5b3a1e18c828af47a1e` under
-   `third_party/KAIR/`. Place the released
+4. The submodule command in step 1 checks out the pinned KAIR revision
+   under `third_party/KAIR/`. To rerun the baselines, place the released
    [DnCNN-3 weights](https://github.com/cszn/KAIR/releases/download/v1.0/dncnn3.pth)
    and [IRCNN weights](https://github.com/cszn/KAIR/releases/download/v1.0/ircnn_gray.pth)
-   in `third_party/KAIR/model_zoo/` and install `scipy` and `jpeglib`.
+   in `third_party/KAIR/model_zoo/`.
 5. Run the notebook from the repository root or `Notebooks/`. It reuses
    completed scores from the local cache when available. To measure CPU
    latency again, set `MEASURE_CPU_LATENCY = True` in the final cell and
