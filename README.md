@@ -99,8 +99,8 @@ The same release also has `fbcnn_gray.pth` and `fbcnn_gray_double.pth` for grays
 > ```
 >
 > The symlink appears as an untracked file in the submodule, so don't commit it.
->
-> ## BSD100 evaluation
+
+## BSD100 evaluation
 
 ### What the benchmark measures
 
