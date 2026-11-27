@@ -1,0 +1,5 @@
+run,window,seed,image_size,threads,repeats,median_ms,parameters,cpu,platform
+w4_seed42_gray,4,42,512x512,4,10,9485.720771499928,1043586,arm,macOS-26.6.2-arm64-arm-64bit
+w7_seed42_gray,7,42,512x512,4,10,10444.481541499954,1055106,arm,macOS-26.6.2-arm64-arm-64bit
+w8_seed42_gray,8,42,512x512,4,10,9639.787187500133,1060482,arm,macOS-26.6.2-arm64-arm-64bit
+w16_seed42_gray,16,42,512x512,4,10,36341.93422900012,1131138,arm,macOS-26.6.2-arm64-arm-64bit
