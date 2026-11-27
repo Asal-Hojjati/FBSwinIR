@@ -1,5 +1,5 @@
-# cisc867-project
-Course project for CISC 867: Deep Learning, Fall 2026
+# JPEG Artifacts Removal with Frequency-Aware Swin Transformer
+cisc867-project, Fall 2026
 
 ## Repository layout
 
