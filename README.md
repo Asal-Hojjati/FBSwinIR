@@ -2,6 +2,8 @@
 
 CISC 867 Deep Learning · Fall 2026
 
+[![Weights on Hugging Face](https://img.shields.io/badge/Hugging%20Face-FBSwinIR%20weights-yellow?logo=huggingface)](https://huggingface.co/alisedighmoghadam/FBSwinIR)
+
 Does matching attention windows to JPEG's 8 × 8 blocks help or hurt
 blind artifact removal? To investigate, we replace FBCNN's convolutional
 backbone with a full-resolution Swin backbone (FBSwinIR) and compare
@@ -283,7 +285,9 @@ window 16 with seeds 42 and 56.
 
 Our trained checkpoints are on Hugging Face at
 [huggingface.co/alisedighmoghadam/FBSwinIR](https://huggingface.co/alisedighmoghadam/FBSwinIR),
-one folder per run: `w8_seed42_gray/best.pth`, `w7_seed42_gray/best.pth`, and so on.
+in its `swin_fbcnn/` folder, with one subfolder per run: `swin_fbcnn/w8_seed42_gray/best.pth`,
+`swin_fbcnn/w7_seed42_gray/best.pth`, and so on. Each subfolder also has `last.pth`, the
+checkpoint for resuming training; evaluation only needs `best.pth`.
 
 The notebook has no setting for a checkpoint path. It looks for
 `checkpoints/swin_fbcnn/<run>/best.pth`, where `<run>` is built from the *Run
@@ -293,23 +297,25 @@ have saved it, keeping the folder and file names unchanged, and turn training of
 1. **Put the checkpoint in place.** For the run `w8_seed42_gray`:
    - **On Colab**, the path is
      `MyDrive/cisc867-project/checkpoints/swin_fbcnn/w8_seed42_gray/best.pth`.
-     Either download `best.pth` and upload it to that folder in Google Drive,
+     Either download `swin_fbcnn/w8_seed42_gray/best.pth` from Hugging Face and
+     upload it to that folder in Google Drive,
      or add a new cell at the top of the notebook and run it once:
      ```python
      from google.colab import drive
      from huggingface_hub import snapshot_download
 
      drive.mount("/content/drive")
-     snapshot_download("alisedighmoghadam/FBSwinIR", allow_patterns=["w8_seed42_gray/best.pth"],
-                       local_dir="/content/drive/MyDrive/cisc867-project/checkpoints/swin_fbcnn")
+     # Keeps the Hugging Face folders, so the file lands in checkpoints/swin_fbcnn/w8_seed42_gray/
+     snapshot_download("alisedighmoghadam/FBSwinIR", allow_patterns=["swin_fbcnn/w8_seed42_gray/best.pth"],
+                       local_dir="/content/drive/MyDrive/cisc867-project/checkpoints")
      ```
    - **Locally**, the path is `checkpoints/swin_fbcnn/w8_seed42_gray/best.pth`
      inside the repository. From the repository root:
      ```bash
      pip install huggingface_hub
-     python -c "from huggingface_hub import snapshot_download; snapshot_download('alisedighmoghadam/FBSwinIR', allow_patterns=['w8_seed42_gray/best.pth'], local_dir='checkpoints/swin_fbcnn')"
+     python -c "from huggingface_hub import snapshot_download; snapshot_download('alisedighmoghadam/FBSwinIR', allow_patterns=['swin_fbcnn/w8_seed42_gray/best.pth'], local_dir='checkpoints')"
      ```
-   - For all 11 runs, use `allow_patterns=["*/best.pth"]`.
+   - For all 11 runs, use `allow_patterns=["swin_fbcnn/*/best.pth"]`.
 2. **Match the Run settings to the checkpoint:** `WINDOW_SIZE = 8`, `SEED = 42`,
    `N_CHANNELS = 1`. Set `ALSO_RUN = []`; otherwise, on Colab, the runs listed
    there start training in the background.
@@ -409,10 +415,20 @@ warm-ups, using one 512 × 512 grayscale input and four CPU threads.
 3. **Get the seed-42 checkpoints.** Place each one's `best.pth` in
    `checkpoints/w4_seed42_gray/`, `checkpoints/w7_seed42_gray/`,
    `checkpoints/w8_seed42_gray/` and `checkpoints/w16_seed42_gray/`.
-   - To download ours from Hugging Face straight into those folders, run this
-     from the repository root:
+   - To download ours from Hugging Face into those folders, run this from the
+     repository root:
      ```bash
-     python -c "from huggingface_hub import snapshot_download; snapshot_download('alisedighmoghadam/FBSwinIR', allow_patterns=['*_seed42_gray/best.pth'], local_dir='checkpoints')"
+     python - <<'EOF'
+     import shutil
+     from pathlib import Path
+     from huggingface_hub import hf_hub_download
+
+     for window in (4, 7, 8, 16):
+         run = f"w{window}_seed42_gray"
+         Path("checkpoints", run).mkdir(parents=True, exist_ok=True)
+         shutil.copy(hf_hub_download("alisedighmoghadam/FBSwinIR", f"swin_fbcnn/{run}/best.pth"),
+                     Path("checkpoints", run, "best.pth"))
+     EOF
      ```
      These are the files we evaluated, so they pass the hash check below.
    - This differs from where training saves them, `checkpoints/swin_fbcnn/<run>/`,

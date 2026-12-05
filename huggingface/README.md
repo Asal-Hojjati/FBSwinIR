@@ -75,23 +75,23 @@ Each file is a PyTorch checkpoint (`best.pth`) holding `model` (the state dict),
 
 | File | Window | Parameters | Validation PSNR (dB) |
 |---|---|---|---|
-| `w4_seed42_gray/best.pth` | 4 | 1,043,586 | 30.75 |
-| `w7_seed42_gray/best.pth` | 7 | 1,055,106 | 30.69 |
-| `w8_seed42_gray/best.pth` | 8 | 1,060,482 | 30.80 |
-| `w16_seed42_gray/best.pth` | 16 | 1,131,138 | 30.79 |
+| `swin_fbcnn/w4_seed42_gray/best.pth` | 4 | 1,043,586 | 30.75 |
+| `swin_fbcnn/w7_seed42_gray/best.pth` | 7 | 1,055,106 | 30.69 |
+| `swin_fbcnn/w8_seed42_gray/best.pth` | 8 | 1,060,482 | 30.80 |
+| `swin_fbcnn/w16_seed42_gray/best.pth` | 16 | 1,131,138 | 30.79 |
 
-This repository holds all 11 runs of the study. Seeds 56 and 100 follow the same naming (`w8_seed56_gray/best.pth`,
-…). There is no seed-100 run for `w = 16`.
+This repository holds all 11 runs of the study, in `swin_fbcnn/`. Seeds 56 and 100 follow the same naming
+(`swin_fbcnn/w8_seed56_gray/best.pth`, …). Each run folder also has `last.pth`, the checkpoint for resuming training. There is no seed-100 run for `w = 16`.
 
 SHA-256 of the seed-42 files, the checkpoints behind every result below (the repository's BSD100 notebook checks
 these):
 
 | File | SHA-256 |
 |---|---|
-| `w4_seed42_gray/best.pth` | `3e242d9b892779bc786a78214ccdce45b176e965e9e1b82d2343f4cba2881efa` |
-| `w7_seed42_gray/best.pth` | `e97d6dd39ac038a08641db7699374c185d5267e859d574ad08b4e1f0f681357c` |
-| `w8_seed42_gray/best.pth` | `59f9adf40ca1db868f9b4b7a980ab8fe5d21b549a228384a03c60d7abc2a20e5` |
-| `w16_seed42_gray/best.pth` | `b9981dbb713a4d2d8d15196a3ae9343bce3ef8f9467b62e77f6c273843257916` |
+| `swin_fbcnn/w4_seed42_gray/best.pth` | `3e242d9b892779bc786a78214ccdce45b176e965e9e1b82d2343f4cba2881efa` |
+| `swin_fbcnn/w7_seed42_gray/best.pth` | `e97d6dd39ac038a08641db7699374c185d5267e859d574ad08b4e1f0f681357c` |
+| `swin_fbcnn/w8_seed42_gray/best.pth` | `59f9adf40ca1db868f9b4b7a980ab8fe5d21b549a228384a03c60d7abc2a20e5` |
+| `swin_fbcnn/w16_seed42_gray/best.pth` | `b9981dbb713a4d2d8d15196a3ae9343bce3ef8f9467b62e77f6c273843257916` |
 
 **Which one to use:** `w = 8`. It ties with `w = 16` for the best accuracy and is about 3.8 times faster on CPU
 (see [Speed](#speed)).
@@ -149,7 +149,7 @@ def load_fbswinir(checkpoint):
     return model.eval()
 
 
-model = load_fbswinir(hf_hub_download("alisedighmoghadam/FBSwinIR", "w8_seed42_gray/best.pth"))
+model = load_fbswinir(hf_hub_download("alisedighmoghadam/FBSwinIR", "swin_fbcnn/w8_seed42_gray/best.pth"))
 
 jpeg = cv2.imread("input.jpg", cv2.IMREAD_GRAYSCALE)     # uint8, H x W
 x = torch.from_numpy(jpeg).float().div(255)[None, None]  # 1 x 1 x H x W in [0, 1]
