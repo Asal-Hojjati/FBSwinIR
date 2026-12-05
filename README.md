@@ -12,6 +12,9 @@ JPEG grid, and remove FBCNN's quality-factor heads.
 We train on JPEG-compressed COCO images, fine-tune FBCNN as a baseline, and
 evaluate on Classic5, LIVE1, and grayscale BSD100.
 
+- **Code:** this repository, [github.com/Asal-Hojjati/FBSwinIR](https://github.com/Asal-Hojjati/FBSwinIR)
+- **Trained weights and model card:** [huggingface.co/alisedighmoghadam/FBSwinIR](https://huggingface.co/alisedighmoghadam/FBSwinIR)
+
 The model was called Swin-FBCNN while it was being built. That name survives in
 the code and saved runs: the model class `SwinFBCNN`, the folders
 `checkpoints/swin_fbcnn/` and `results/swin_fbcnn/`, and the executed
@@ -38,8 +41,8 @@ This README explains how to get the code and reproduce every result:
 The repository uses three git submodules, so clone it with `--recurse-submodules`:
 
 ```bash
-git clone --recurse-submodules https://github.com/Asal-Hojjati/cisc867-project.git
-cd cisc867-project
+git clone --recurse-submodules https://github.com/Asal-Hojjati/FBSwinIR.git
+cd FBSwinIR
 ```
 
 | Submodule | What it is | Used for |
@@ -106,7 +109,7 @@ python -m pip install jupyterlab       # or open the notebooks in VS Code
 | BSD100 (grayscale evaluation) | `data/bsd100/originals/` | Download (section 4.6) |
 | FBCNN pretrained weights | `checkpoints/fbcnn_color.pth`, `checkpoints/fbcnn_gray.pth` | Download (below) |
 | DnCNN-3 and IRCNN weights | `third_party/KAIR/model_zoo/` | Download (section 4.6) |
-| Trained FBSwinIR checkpoints | `checkpoints/...` | Not in git, because `checkpoints/` is git-ignored. Train them (section 4.4), or ask the authors for the `best.pth` files |
+| Trained FBSwinIR checkpoints | `checkpoints/swin_fbcnn/<run>/best.pth` | Download from Hugging Face ([*Skip training*](#skip-training-evaluate-our-checkpoints) in section 4.4), or train them (section 4.4). Not in git, because `checkpoints/` is git-ignored |
 
 The notebooks generate every JPEG-compressed version (`data/*_Q10/` to
 `data/*_Q40/`). These folders are git-ignored.
@@ -145,7 +148,7 @@ link the files there, and don't commit the links:
 
 | Result in the report | Notebook or script | Hardware | Output |
 | --- | --- | --- | --- |
-| Main table (FBSwinIR column) and window-size table (mean ± std over seeds) | Check: section 4.1. Train: `Notebooks/FBSwinIR.ipynb` (4.4) | Check: CPU. Train: GPU | `results/swin_fbcnn/<run>/` |
+| Main table (FBSwinIR column) and window-size table (mean ± std over seeds) | Check: section 4.1. Evaluate our checkpoints or train: `Notebooks/FBSwinIR.ipynb` (4.4) | Check: CPU. Evaluate: CPU or GPU. Train: GPU | `results/swin_fbcnn/<run>/` |
 | Component ablations (shift, grid offset, QF heads) | `Notebooks/FBSwinIR-ablations.ipynb` (4.5) | GPU | `results/swin_fbcnn_ablations/<run>/` |
 | BSD100 tables, BSD100 CPU latency, BSD100 crops | `Notebooks/swin-bsd100-comparison.ipynb` (4.6) | CPU or Apple GPU | `results/BSD100/` |
 | FBCNN reproduction and baselines | Section 4.2 notebooks | CPU or Apple GPU | `results/fbcnn_pretrained*/`, `results/fbcnn_finetuned/` |
@@ -231,15 +234,11 @@ We trained on Google Colab. Outputs go to your Google Drive, so a disconnect
 loses nothing.
 
 1. **Open the notebook:**
-   https://colab.research.google.com/github/Asal-Hojjati/cisc867-project/blob/main/Notebooks/FBSwinIR.ipynb
+   https://colab.research.google.com/github/Asal-Hojjati/FBSwinIR/blob/main/Notebooks/FBSwinIR.ipynb
 2. **Pick a GPU:** *Runtime → Change runtime type*, choose an A100.
-3. **Give the notebook access to the code.** The first setup cell clones the
-   repository with a GitHub token stored as the Colab secret `GITHUB_API_KEY`
-   (key icon in the left sidebar). Or clone it yourself first, in a new cell;
-   the setup cell then skips cloning:
-   ```
-   !git clone --recursive https://github.com/Asal-Hojjati/cisc867-project.git /content/cisc867-project
-   ```
+3. **Nothing to set up for the code.** The first setup cell clones this
+   public repository with its submodules into `/content/cisc867-project`, mounts
+   Google Drive and downloads COCO.
 4. **Choose the run** in the *Run settings* cell at the top: `WINDOW_SIZE`
    (4, 7, 8 or 16), `SEED` (42, 56 or 100) and `N_CHANNELS = 1`. To train
    more runs at the same time on the same GPU, list them in `ALSO_RUN` as
@@ -280,6 +279,58 @@ window 16 with seeds 42 and 56.
 - Background runs only work on Colab.
 - Outputs go to the repository's `checkpoints/swin_fbcnn/` and `results/swin_fbcnn/`.
 
+#### Skip training: evaluate our checkpoints
+
+Our trained checkpoints are on Hugging Face at
+[huggingface.co/alisedighmoghadam/FBSwinIR](https://huggingface.co/alisedighmoghadam/FBSwinIR),
+one folder per run: `w8_seed42_gray/best.pth`, `w7_seed42_gray/best.pth`, and so on.
+
+The notebook has no setting for a checkpoint path. It looks for
+`checkpoints/swin_fbcnn/<run>/best.pth`, where `<run>` is built from the *Run
+settings*, e.g. `w8_seed42_gray`. So put the file exactly where training would
+have saved it, keeping the folder and file names unchanged, and turn training off.
+
+1. **Put the checkpoint in place.** For the run `w8_seed42_gray`:
+   - **On Colab**, the path is
+     `MyDrive/cisc867-project/checkpoints/swin_fbcnn/w8_seed42_gray/best.pth`.
+     Either download `best.pth` and upload it to that folder in Google Drive,
+     or add a new cell at the top of the notebook and run it once:
+     ```python
+     from google.colab import drive
+     from huggingface_hub import snapshot_download
+
+     drive.mount("/content/drive")
+     snapshot_download("alisedighmoghadam/FBSwinIR", allow_patterns=["w8_seed42_gray/best.pth"],
+                       local_dir="/content/drive/MyDrive/cisc867-project/checkpoints/swin_fbcnn")
+     ```
+   - **Locally**, the path is `checkpoints/swin_fbcnn/w8_seed42_gray/best.pth`
+     inside the repository. From the repository root:
+     ```bash
+     pip install huggingface_hub
+     python -c "from huggingface_hub import snapshot_download; snapshot_download('alisedighmoghadam/FBSwinIR', allow_patterns=['w8_seed42_gray/best.pth'], local_dir='checkpoints/swin_fbcnn')"
+     ```
+   - For all 11 runs, use `allow_patterns=["*/best.pth"]`.
+2. **Match the Run settings to the checkpoint:** `WINDOW_SIZE = 8`, `SEED = 42`,
+   `N_CHANNELS = 1`. Set `ALSO_RUN = []`; otherwise, on Colab, the runs listed
+   there start training in the background.
+3. **Turn training off:** in the *2. Configuration* cell, set `RUN_TRAINING = False`.
+4. **Run all cells.**
+   - The data section still runs, so the notebook still needs COCO. Colab
+     downloads it automatically; locally, see section 3.
+   - Training is skipped. Section 7 evaluates `best.pth` on Classic5 and LIVE1,
+     section 8 runs the flexible-control test, and section 9 measures CPU
+     latency (locally only).
+   - The scores are written to `results/swin_fbcnn/<run>/`, on Google Drive
+     when on Colab. Locally, this overwrites the run's committed CSVs. The scores
+     should match them, apart from tiny floating-point differences between machines.
+   - The learning-curve plot needs the run's training log. On Colab, copy
+     `results/swin_fbcnn/<run>/train_log.csv` from the repository into the run's
+     results folder on Drive. Locally it is already in place.
+5. **Repeat for each run** you want to evaluate. Section 10 (mean ± std over
+   seeds) reads every run folder in `results/swin_fbcnn/`. On Colab that is
+   the Drive folder, so it only includes the runs evaluated there. Section 4.1
+   computes the same table from the committed CSVs without a GPU.
+
 ### 4.5 Ablations
 
 `Notebooks/FBSwinIR-ablations.ipynb` is the same model and training with
@@ -292,7 +343,7 @@ three switches in its *Run settings* cell:
 | `QF_HEADS = False` | No QF predictor, no controller and no QF loss |
 
 Open it in Colab, as in section 4.4:
-https://colab.research.google.com/github/Asal-Hojjati/cisc867-project/blob/main/Notebooks/FBSwinIR-ablations.ipynb
+https://colab.research.google.com/github/Asal-Hojjati/FBSwinIR/blob/main/Notebooks/FBSwinIR-ablations.ipynb
 
 The ablation runs in the report all use seed 42:
 
@@ -310,7 +361,19 @@ The ablation runs in the report all use seed 42:
 - **Sections 9 and 10** also need the main runs from section 4.4 on the same
   Drive. They compare every ablation with its reference run, and add two tests
   that need no training: a test-time JPEG-grid offset sweep and an oracle-QF test.
-- **`EVAL_ONLY = True`** skips training and runs only sections 9 and 10.
+- **`EVAL_ONLY = True`** skips training and runs only sections 9 and 10. It
+  needs no COCO, and it works with our checkpoints instead of your own runs.
+  Section 9 counts a run as finished when it has both of these:
+  - `checkpoints/swin_fbcnn/<run>/best.pth`, downloaded as in
+    [*Skip training*](#skip-training-evaluate-our-checkpoints)
+  - `results/swin_fbcnn/<run>/benchmark_metrics.csv`, plus that folder's
+    `config.json`
+
+  Locally, the repository already has the results folders. On Colab, copy
+  each run's folder from the repository's `results/swin_fbcnn/` into
+  `MyDrive/cisc867-project/results/swin_fbcnn/`. Our ablation checkpoints
+  aren't published, so without your own ablation runs, section 10 has no
+  ablations to compare.
 - **Runtime deletion:** with `DELETE_RUNTIME_AT_END = True`, the notebook saves
   a log and a copy of itself with outputs to Drive, then deletes the Colab
   runtime when it finishes. Set it to `False` to keep the runtime.
@@ -346,8 +409,14 @@ warm-ups, using one 512 × 512 grayscale input and four CPU threads.
 3. **Get the seed-42 checkpoints.** Place each one's `best.pth` in
    `checkpoints/w4_seed42_gray/`, `checkpoints/w7_seed42_gray/`,
    `checkpoints/w8_seed42_gray/` and `checkpoints/w16_seed42_gray/`.
+   - To download ours from Hugging Face straight into those folders, run this
+     from the repository root:
+     ```bash
+     python -c "from huggingface_hub import snapshot_download; snapshot_download('alisedighmoghadam/FBSwinIR', allow_patterns=['*_seed42_gray/best.pth'], local_dir='checkpoints')"
+     ```
+     These are the files we evaluated, so they pass the hash check below.
    - This differs from where training saves them, `checkpoints/swin_fbcnn/<run>/`,
-     so copy them across.
+     so copy your own runs across.
    - The notebook checks each file against the SHA-256 hash of the checkpoint
      we evaluated, and with the best row of `results/swin_fbcnn/<run>/train_log.csv`.
      A checkpoint you trained yourself has different bytes. In that case:
